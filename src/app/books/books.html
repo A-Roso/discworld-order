@@ -1,0 +1,15 @@
+@let groups = groupedBooks();
+
+@for (group of groups.keys(); track $index) {
+  @let booksInGroup = groups.get(group);
+  @if (booksInGroup !== undefined && booksInGroup.length > 0) {
+    <div class="group-card">
+      <h2 class="group-heading">{{ group }}</h2>
+      <div class="group-books">
+        @for (book of groups.get(group); track book.id) {
+          <dw-book-display [book]="book" />
+        }
+      </div>
+    </div>
+  }
+}

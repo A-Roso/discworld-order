@@ -1,0 +1,22 @@
+.group-card {
+  background: #0d2535;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.group-heading {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 0 0 16px 0;
+  color: #dceef4;
+}
+
+.group-books {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+}

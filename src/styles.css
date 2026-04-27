@@ -1,1 +1,72 @@
-/* You can add global styles to this file, and also import other style files */
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: linear-gradient(to bottom, #081c28 0%, #060d1a 100%);
+  background-attachment: fixed;
+}
+
+app-root {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+/* Small stars */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
+  animation: twinkle 4s ease-in-out infinite alternate;
+  box-shadow:
+    45px 34px #fff,   123px 245px #fff,  234px 567px #fff,  456px 12px #fff,
+    567px 345px #fff, 678px 234px #fff,  789px 456px #fff,  890px 123px #fff,
+    901px 678px #fff, 1012px 345px #fff, 1123px 56px #fff,  1234px 789px #fff,
+    1345px 234px #fff,1456px 567px #fff, 1567px 123px #fff, 1678px 456px #fff,
+    1789px 34px #fff, 1890px 678px #fff, 56px 567px #fff,   156px 789px #fff,
+    256px 123px #fff, 356px 456px #fff,  556px 234px #fff,  656px 567px #fff,
+    756px 890px #fff, 856px 345px #fff,  956px 678px #fff,  1056px 123px #fff,
+    1156px 456px #fff,1356px 234px #fff, 1556px 890px #fff, 1756px 678px #fff,
+    1956px 456px #fff,78px 890px #fff,   178px 123px #fff,  278px 456px #fff,
+    378px 789px #fff, 478px 234px #fff,  578px 567px #fff,  778px 345px #fff,
+    878px 678px #fff, 978px 123px #fff,  1078px 789px #fff, 1178px 234px #fff,
+    1278px 567px #fff,1478px 890px #fff, 1578px 345px #fff, 1778px 123px #fff,
+    1878px 456px #fff,23px 234px #fff,   340px 920px #fff,  720px 980px #fff,
+    1100px 940px #fff,1480px 960px #fff, 1820px 920px #fff, 60px 1010px #fff,
+    420px 1050px #fff,800px 1020px #fff, 1160px 1040px #fff,1540px 1010px #fff;
+}
+
+/* Large stars */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  width: 2px;
+  height: 2px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
+  animation: twinkle 6s ease-in-out infinite alternate-reverse;
+  box-shadow:
+    100px 100px #fff,  400px 300px #fff,  700px 150px #fff,  1000px 400px #fff,
+    1300px 200px #fff, 1600px 350px #fff, 1900px 100px #fff, 200px 500px #fff,
+    500px 650px #fff,  800px 500px #fff,  1100px 600px #fff, 1400px 450px #fff,
+    1700px 550px #fff, 300px 800px #fff,  600px 750px #fff,  900px 850px #fff,
+    1200px 700px #fff, 1500px 800px #fff, 1800px 650px #fff, 50px 750px #fff;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none;
+  }
+}

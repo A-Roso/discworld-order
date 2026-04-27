@@ -1,0 +1,12 @@
+@let currentVal = currentValue();
+
+<div class="segmented-group" role="group">
+  @for (item of items(); track item.id) {
+    <dw-button
+      [class.selected]="currentVal && currentVal.id === item.id"
+      [label]="item.label"
+      [pressed]="currentVal?.id === item.id"
+      (clicked)="currentValue.set(item)"
+    />
+  }
+</div>

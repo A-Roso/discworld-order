@@ -1,0 +1,18 @@
+.order-selector {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  background: #0d2535;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 16px 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+label {
+  color: #dceef4;
+  font-size: 1rem;
+  white-space: nowrap;
+}

@@ -1,0 +1,21 @@
+.segmented-group {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+
+dw-button {
+  --btn-bg: transparent;
+  --btn-color: rgba(255, 255, 255, 0.6);
+  --ripple-color: rgba(255, 255, 255, 0.2);
+}
+
+dw-button.selected {
+  --btn-bg: rgba(255, 255, 255, 0.95);
+  --btn-color: #080c18;
+  --ripple-color: rgba(0, 0, 0, 0.12);
+  --btn-focus-color: #080c18;
+}

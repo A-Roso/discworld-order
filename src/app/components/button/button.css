@@ -1,0 +1,36 @@
+button {
+  position: relative;
+  overflow: hidden;
+  appearance: none;
+  border: none;
+  background-color: var(--btn-bg, transparent);
+  color: var(--btn-color, rgba(255, 255, 255, 0.65));
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 8px 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--btn-focus-color, #dceef4);
+  outline-offset: 2px;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--ripple-color, rgba(255, 255, 255, 0.25));
+  transform: scale(0);
+  animation: ripple-out 0.5s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple-out {
+  to {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}

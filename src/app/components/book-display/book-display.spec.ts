@@ -5,10 +5,12 @@ const BASE_BOOK: Book = { id: 1, label: 'The Colour of Magic', keywords: [] };
 
 describe('BookDisplay', () => {
   let fixture: ComponentFixture<BookDisplay>;
+  let component: BookDisplay;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [BookDisplay] }).compileComponents();
     fixture = TestBed.createComponent(BookDisplay);
+    component = fixture.componentInstance;
     fixture.componentRef.setInput('book', BASE_BOOK);
     fixture.detectChanges();
   });
@@ -101,6 +103,66 @@ describe('BookDisplay', () => {
       fixture.componentRef.setInput('book', { ...BASE_BOOK, id: 41 });
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.book-id').textContent?.trim()).toBe('Book No. 41');
+    });
+  });
+
+  describe('hasBeenRead', () => {
+    it('defaults to false', () => {
+      expect(component.hasBeenRead()).toBe(false);
+    });
+
+    it('can be set to true via the model input', () => {
+      fixture.componentRef.setInput('hasBeenRead', true);
+      fixture.detectChanges();
+      expect(component.hasBeenRead()).toBe(true);
+    });
+
+    it('onClick() toggles hasBeenRead from false to true', () => {
+      component.onClick();
+      expect(component.hasBeenRead()).toBe(true);
+    });
+
+    it('onClick() toggles hasBeenRead from true to false', () => {
+      fixture.componentRef.setInput('hasBeenRead', true);
+      component.onClick();
+      expect(component.hasBeenRead()).toBe(false);
+    });
+
+    it('onClick() toggles on each successive call', () => {
+      component.onClick();
+      expect(component.hasBeenRead()).toBe(true);
+      component.onClick();
+      expect(component.hasBeenRead()).toBe(false);
+      component.onClick();
+      expect(component.hasBeenRead()).toBe(true);
+    });
+
+    it('renders the read-icon with unread fill color by default', () => {
+      const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.read-icon');
+      expect(btn.style.fill).toBe('#133040');
+    });
+
+    it('renders the read-icon with read fill color when hasBeenRead is true', () => {
+      fixture.componentRef.setInput('hasBeenRead', true);
+      fixture.detectChanges();
+      const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.read-icon');
+      expect(btn.style.fill).toBe('#dceef4');
+    });
+
+    it('updates the read-icon fill color after onClick()', () => {
+      component.onClick();
+      fixture.detectChanges();
+      const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.read-icon');
+      expect(btn.style.fill).toBe('#dceef4');
+    });
+
+    it('reverts the read-icon fill color after a second onClick()', () => {
+      component.onClick();
+      fixture.detectChanges();
+      component.onClick();
+      fixture.detectChanges();
+      const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.read-icon');
+      expect(btn.style.fill).toBe('#133040');
     });
   });
 });

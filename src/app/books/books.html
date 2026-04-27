@@ -7,7 +7,7 @@
       <h2 class="group-heading">{{ group }}</h2>
       <div class="group-books">
         @for (book of groups.get(group); track book.id) {
-          <dw-book-display [book]="book" />
+          <dw-book-display [book]="book" [hasBeenRead]="book.hasBeenRead" (hasBeenReadChange)="onHasBeenReadChange(book, $event)" />
         }
       </div>
     </div>

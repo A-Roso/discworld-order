@@ -1,4 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Books } from './books';
 import { DISCWORLD_BOOKS, READING_ORDERS } from '../data/constants';
 
@@ -14,11 +16,21 @@ const noKeywordsOrder: ReadingOrder = { id: 'all', label: 'All' };
 describe('Books', () => {
   let component: Books;
   let fixture: ComponentFixture<Books>;
+  let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Books] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [Books],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
     fixture = TestBed.createComponent(Books);
     component = fixture.componentInstance;
+    httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    // Absorb any pending requests (e.g. from ngOnInit) not explicitly handled by a test
+    httpTesting.match(() => true);
   });
 
   describe('groupedBooks', () => {
@@ -161,6 +173,118 @@ describe('Books', () => {
       fixture.componentRef.setInput('currentOrder', READING_ORDERS[1]);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelectorAll('.group-card').length).toBeGreaterThan(1);
+    });
+  });
+
+  describe('readBooks', () => {
+    describe('ngOnInit', () => {
+      it('populates readBooks from the API response', () => {
+        const bookIds = [DISCWORLD_BOOKS[0].id, DISCWORLD_BOOKS[1].id];
+        fixture.componentRef.setInput('currentOrder', noKeywordsOrder);
+        fixture.detectChanges();
+        httpTesting
+          .expectOne('http://localhost:3000/user/1')
+          .flush({ id: 1, books: bookIds });
+
+        expect(component.readBooks().has(bookIds[0])).toBe(true);
+        expect(component.readBooks().has(bookIds[1])).toBe(true);
+      });
+
+      it('leaves readBooks empty when the API returns null', () => {
+        fixture.componentRef.setInput('currentOrder', noKeywordsOrder);
+        fixture.detectChanges();
+        // Exhaust all retries (default 2) so catchError returns null
+        for (let i = 0; i < 3; i++) {
+          httpTesting
+            .expectOne('http://localhost:3000/user/1')
+            .flush('error', { status: 500, statusText: 'Server Error' });
+        }
+        expect(component.readBooks().size).toBe(0);
+      });
+
+      it('marks books as read in groupedBooks based on API response', () => {
+        const bookId = DISCWORLD_BOOKS[0].id;
+        fixture.componentRef.setInput('currentOrder', noKeywordsOrder);
+        fixture.detectChanges();
+        httpTesting
+          .expectOne('http://localhost:3000/user/1')
+          .flush({ id: 1, books: [bookId] });
+
+        const allBooks = component.groupedBooks().get('All books chronologically')!;
+        expect(allBooks.find(b => b.id === bookId)?.hasBeenRead).toBe(true);
+      });
+
+      it('leaves all books marked as unread when the API returns no books', () => {
+        fixture.componentRef.setInput('currentOrder', noKeywordsOrder);
+        fixture.detectChanges();
+        httpTesting
+          .expectOne('http://localhost:3000/user/1')
+          .flush({ id: 1, books: [] });
+
+        const allBooks = component.groupedBooks().get('All books chronologically')!;
+        expect(allBooks.every(b => !b.hasBeenRead)).toBe(true);
+      });
+    });
+
+    describe('onHasBeenReadChange()', () => {
+      beforeEach(() => {
+        fixture.componentRef.setInput('currentOrder', noKeywordsOrder);
+        fixture.detectChanges();
+        httpTesting
+          .expectOne('http://localhost:3000/user/1')
+          .flush({ id: 1, books: [] });
+      });
+
+      it('adds the book id to readBooks when read is true', fakeAsync(() => {
+        const book = DISCWORLD_BOOKS[0];
+        component.onHasBeenReadChange(book, true);
+        httpTesting
+          .expectOne(`http://localhost:3000/user/1/${book.id}`)
+          .flush({ id: 1, books: [book.id] });
+        tick(200);
+        expect(component.readBooks().has(book.id)).toBe(true);
+      }));
+
+      it('removes the book id from readBooks when read is false', fakeAsync(() => {
+        const book = DISCWORLD_BOOKS[0];
+        component.readBooks.set(new Set([book.id]));
+        component.onHasBeenReadChange(book, false);
+        httpTesting
+          .expectOne('http://localhost:3000/user/1/')
+          .flush({ id: 1, books: [] });
+        tick(200);
+        expect(component.readBooks().has(book.id)).toBe(false);
+      }));
+
+      it('does not update readBooks when the API returns null', () => {
+        const book = DISCWORLD_BOOKS[0];
+        component.onHasBeenReadChange(book, true);
+        // Exhaust all retries; errors bypass debounce so no tick needed
+        for (let i = 0; i < 3; i++) {
+          httpTesting
+            .expectOne(`http://localhost:3000/user/1/${book.id}`)
+            .flush('error', { status: 500, statusText: 'Server Error' });
+        }
+        expect(component.readBooks().has(book.id)).toBe(false);
+      });
+
+      it('includes all currently read books in the PUT URL', fakeAsync(() => {
+        const firstBook = DISCWORLD_BOOKS[0];
+        const secondBook = DISCWORLD_BOOKS[1];
+        component.readBooks.set(new Set([firstBook.id]));
+        component.onHasBeenReadChange(secondBook, true);
+        const req = httpTesting.expectOne(
+          r => r.url.startsWith('http://localhost:3000/user/1/'),
+        );
+        const sentIds = req.request.url
+          .replace('http://localhost:3000/user/1/', '')
+          .split(',')
+          .map(Number);
+        expect(sentIds).toContain(firstBook.id);
+        expect(sentIds).toContain(secondBook.id);
+        req.flush({ id: 1, books: sentIds });
+        tick(200);
+      }));
     });
   });
 });

@@ -1,4 +1,4 @@
 interface User {
-  name: string;
-  readBooks: number[];
+  id: number;
+  books: number[];
 }

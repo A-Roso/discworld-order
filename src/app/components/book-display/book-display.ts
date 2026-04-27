@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
 @Component({
   selector: 'dw-book-display',
@@ -9,5 +9,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class BookDisplay {
   book = input.required<Book>();
+  hasBeenRead = model(false);
 
+  onClick() {
+    this.hasBeenRead.update(val => !val);
+  }
 }

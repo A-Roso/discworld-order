@@ -17,6 +17,31 @@
   margin: 0;
   text-align: center;
   color: #dceef4;
+  display: inline-flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: center;
+  align-content: center;
+}
+
+h3 {
+  padding-right: 8px;
+}
+
+.read-icon {
+  appearance: none;
+  background: transparent;
+  justify-content: end;
+  stroke: #dceef4;
+  display: inline-flex;
+  align-content: center;
+  flex-wrap: wrap;
+  border: none;
+}
+
+.read-icon:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid var(--btn-focus-color, #dceef4);
 }
 
 .book-image {
